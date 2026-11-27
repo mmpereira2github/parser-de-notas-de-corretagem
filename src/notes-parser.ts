@@ -127,6 +127,8 @@ export class NoteParser {
   assetCrawler: AssetCrawler;
   /** The date format used. Default is `dd/MM/yyyy` */
   private dateFormat: DateFormat = "dd/MM/yyyy";
+  /** Whether IRRF (withholding tax) lines are left out of the note fees. Default is `false` */
+  private ignoreIrrf = false;
   /** Set the verbosity level. Actually it's the same as the crawler */
   private _verbosity: AssetVerbosity;
 
@@ -166,6 +168,14 @@ export class NoteParser {
    */
   setDateFormat(format: DateFormat) {
     this.dateFormat = format;
+  }
+
+  /**
+   * Set whether IRRF (withholding tax) is left out of the note fees
+   * @param ignore `true` to discard IRRF from `fees` and from the sells/buys totals
+   */
+  setIgnoreIrrf(ignore: boolean) {
+    this.ignoreIrrf = ignore;
   }
 
   /**
@@ -258,6 +268,12 @@ export class NoteParser {
     ];
     // ?* Clear and Rico IRRF pattern. Withheld from sell proceeds, so only counted when the note has sells
     const irrfClearRicoPattern = /(\d[\d,.]*)\nI\.R\.R\.F\. s\/ operações, base/;
+    // ?* Inter IRRF pattern (line of the `Clearing` table)
+    const irrfInterPattern = /Clearing\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+(\d[\d,.]*)\s+\d[\d,.]*/;
+    // ?* Nubank IRRF pattern
+    const irrfNubankPattern = /I\.R\.R\.F. s\/ operações\. Base 0,00\s+-?(\d[\d,.]*)/;
+    // All IRRF patterns, so they can be dropped when `ignoreIrrf` is set
+    const irrfPatterns = new Set<RegExp>([irrfClearRicoPattern, irrfInterPattern, irrfNubankPattern]);
     // ?* Inter fees pattern
     const feesInterPattern = [
       // Taxa de Liquidação
@@ -279,7 +295,7 @@ export class NoteParser {
       // Impostos
       /Clearing\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+(\d[\d,.]*)\s+\d[\d,.]*\s+\d[\d,.]*/,
       // IRRF s/ operações
-      /Clearing\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+(\d[\d,.]*)\s+\d[\d,.]*/,
+      irrfInterPattern,
       // Outras
       /Clearing\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+(\d[\d,.]*)/,
     ];
@@ -300,7 +316,7 @@ export class NoteParser {
       // ISS
       /ISS \(SÃO PAULO\)\s+-?(\d[\d,.]*)/,
       // IRRF
-      /I\.R\.R\.F. s\/ operações\. Base 0,00\s+-?(\d[\d,.]*)/,
+      irrfNubankPattern,
       // Outras
       /Outras\s+-?(\d[\d,.]*)/,
     ];
@@ -372,6 +388,7 @@ export class NoteParser {
         if (parseResult.holder.toLowerCase() === 'nubank') feePattern = feesNubankPattern;
         else if (parseResult.holder.toLowerCase() !== 'inter') feePattern = sellTotal ? [...feesClearRicoPattern, irrfClearRicoPattern] : feesClearRicoPattern;
         else feePattern = feesInterPattern;
+        if (this.ignoreIrrf) feePattern = feePattern.filter(fee => !irrfPatterns.has(fee));
 
         feePattern.forEach(fee => {
           const match = _pageContent.match(fee);
