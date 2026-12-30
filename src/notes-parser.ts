@@ -29,6 +29,12 @@ export interface Deal {
   average: string
   /** Total amount bought/sold with fees applied */
   price: string
+  /** Total amount bought/sold without fees */
+  grossPrice: string
+  /** Total fee of this deal. `price` is `grossPrice` plus `fee` for buys and minus `fee` for sells */
+  fee: string
+  /** Average value bought/sold without fees (`grossPrice` / `quantity`) */
+  grossAverage: string
   /** Deal date in format yyyy-MM-dd */
   date: string
   /** Asset's CNPJ */
@@ -160,6 +166,7 @@ export class NoteParser {
     this.defineStock('CDII11', 'SPARTA CDII', '48.973.783/0001-16');
     this.defineStock('JURO11', 'SPARTA INFRA', '42.730.834/0001-00');
     this.defineStock('CPTI11', 'FIC IE CAP', '38.065.012/0001-77');
+    this.defineStock('IFRA11', 'FI ITAUINFRA', '34.633.510/0001-18');
   }
 
   /**
@@ -225,9 +232,12 @@ export class NoteParser {
     else if (!pdf) throw new EmptyDocument(`Can't open note ${noteName}. The document returned no content`, noteName);
 
     // Parse the PDF content
-    const holderPattern = /(?:data.*\s+\d{2}\/\d{2}\/\d{4}\s+(\w+))|(nuinvest|nubank)/i;
+    const holderPattern = /(?:data.*\s+\d{2}\/\d{2}\/\d{4}\s+(\w+))|(nuinvest|nubank)|(agora)\s+corretora/i;
     const noteNumberPattern = /nota\s+(\d+)/i;
+    // ?* Agora 2026 boletas put the note number after Folha/Pregão, not right after "Nota"
+    const noteNumberAgoraPattern = /Nr\.\s*Nota\s+(\d+)|Pregão\s+(\d+)\s+\d+\s+\d{2}\/\d{2}\/\d{4}/i;
     const datePattern = /data.*\s+(\d{2}\/\d{2}\/\d{4})/i;
+    const dateAgoraPattern = /(?:Data pregão|Pregão)\s+(?:\d+\s+\d+\s+)?(\d{2}\/\d{2}\/\d{4})/i;
     // ?* Clear and Rico summary pattern
     // ? Debentures
     // ? Vendas a vista
@@ -252,6 +262,8 @@ export class NoteParser {
     // ? Vendas a vista
     // ? Compras a vista
     const buysAndSellsNubankPattern = /Vendas à vista\s+(\d[\d,.]*)\s+Compras à vista\s+(\d[\d,.]*)/;
+    // ?* Agora uses the same labeled summary lines as Nubank
+    const buysAndSellsAgoraPattern = buysAndSellsNubankPattern;
     // ?* Clear and Rico fees pattern
     const feesClearRicoPattern = [
       /(\d[\d,.]*)\nTaxa de liquidação/,
@@ -272,8 +284,10 @@ export class NoteParser {
     const irrfInterPattern = /Clearing\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+\d[\d,.]*\s+(\d[\d,.]*)\s+\d[\d,.]*/;
     // ?* Nubank IRRF pattern
     const irrfNubankPattern = /I\.R\.R\.F. s\/ operações\. Base 0,00\s+-?(\d[\d,.]*)/;
+    // ?* Agora IRRF pattern
+    const irrfAgoraPattern = /IR S\/ Operações\s+(\d[\d,.]*)/i;
     // All IRRF patterns, so they can be dropped when `ignoreIrrf` is set
-    const irrfPatterns = new Set<RegExp>([irrfClearRicoPattern, irrfInterPattern, irrfNubankPattern]);
+    const irrfPatterns = new Set<RegExp>([irrfClearRicoPattern, irrfInterPattern, irrfNubankPattern, irrfAgoraPattern]);
     // ?* Inter fees pattern
     const feesInterPattern = [
       // Taxa de Liquidação
@@ -320,6 +334,22 @@ export class NoteParser {
       // Outras
       /Outras\s+-?(\d[\d,.]*)/,
     ];
+    // ?* Agora fees pattern. Amounts come after the labels, sometimes with a trailing D/C
+    const feesAgoraPattern = [
+      /Taxa de liquidação(?:\/CCP)?\s+(\d[\d,.]*)/i,
+      /Taxa de [Rr]egistro\s+(\d[\d,.]*)/,
+      /Taxa de termo\/opções\s+(\d[\d,.]*)/i,
+      /Taxa A\.N\.A\.\s+(\d[\d,.]*)/,
+      /Emolumentos\s+(\d[\d,.]*)/,
+      /Taxa de Transferência de Ativos\s+(\d[\d,.]*)/,
+      /Taxa Operacional\s+(\d[\d,.]*)/,
+      /Clearing\s+(\d[\d,.]*)/,
+      /Execução Casa\s+(\d[\d,.]*)/i,
+      /Execução\s+(\d[\d,.]*)/,
+      /I\.?S\.?S\.?\s*\(\s*S[AÃ]O PAULO\s*\)\s+(\d[\d,.]*)/i,
+      irrfAgoraPattern,
+      /Outras\s+(\d[\d,.]*)/,
+    ];
     // ?* Clear and Rico stock pattern. This is also the default in case the holder isn't defined
     // ? Market code can be `1-BOVESPA` (stocks) or `7-BOVESPA` (fund quotas). Observation can be `#`, `@` or `@#`
     const stockClearRicoPattern = /\d-BOVESPA\s+(\w)\s+(\w+)\s+([\w\s./]+)\s(ON|PN|PNA|PNB|UNT|DR1|DR2|DR3|BDR|CI|FIDC|ETF|BDR|REIT|CRI|CRA|CRI\/CRA|FII)(?:\s+(E?(?:[A-Z]{1,2}|ATZ)))?(?:\s+(N1|N2|NM|MA|M2))?\s+(?:[#@]+\s+)?(\d+)\s+([\d.,]+)\s+([\d,.]+)/g;
@@ -327,6 +357,8 @@ export class NoteParser {
     const stockInterPattern = /Bovespa\s+(\w+)\s+(\w+)\s+(\d+)\s+(\d+[\d,.]*)\s+(\d+[\d,.]*)\s+\w+\s(ON|PN|PNA|PNB|UNT|DR1|DR2|DR3|BDR|CI|FIDC|ETF|BDR|REIT|CRI|CRA|CRI\/CRA|FII)(?:\s+(E?(?:[A-Z]{1,2}|ATZ)))?(?:\s+(N1|N2|NM|MA|M2))?[\n ]+(\w[^\n]+)/g;
     // ?* Nubank stock pattern
     const stockNubankPattern = /BOVESPA\s+(\w+)\s+(\w+)\s+(\w+)\s+(ON|PN|PNA|PNB|UNT|DR1|DR2|DR3|BDR|CI|FIDC|ETF|BDR|REIT|CRI|CRA|CRI\/CRA|FII)(?:\s+(E?(?:[A-Z]{1,2}|ATZ)))?(?:\s+(N1|N2|NM|MA|M2))?(?:\s+(\w|#))?\s+(\d+)\s+(\d+[\d,.]*)\s+(\d+[\d,.]*)\s+\w+/g;
+    // ?* Agora stock pattern. Kind can be glued to the title, as in `FI ITAUINFRACI`
+    const stockAgoraPattern = /BOVESPA\s+([CV])\s+VISTA\s+(.+?)\s+(\d+)\s+([\d.,]+)\s+([\d,.]+)\s+[DC]/g;
     let match: RegExpMatchArray | null;
 
     // Iterate over the pages
@@ -340,13 +372,17 @@ export class NoteParser {
         const item = data.items[j];
         if ('str' in item) pageContent += `${item.str}\n`;
       }
-      if ((pageContent.match(buysAndSellsClearRicoPattern) || pageContent.match(buysAndSellsInterPattern) || pageContent.match(buysAndSellsNubankPattern)) && pageContent.match(noteNumberPattern)) {
+      if ((pageContent.match(buysAndSellsClearRicoPattern) || pageContent.match(buysAndSellsInterPattern) || pageContent.match(buysAndSellsNubankPattern) || pageContent.match(buysAndSellsAgoraPattern)) && (pageContent.match(noteNumberPattern) || pageContent.match(noteNumberAgoraPattern))) {
 
         // Get note's number
         let noteNumber: string | undefined;
         match = pageContent.match(noteNumberPattern);
         if (match && match[1]) noteNumber = match[1];
-        else throw new MissingNoteNumber(`No note number found for the negotiation note '${noteName}'`, noteName);
+        else {
+          match = pageContent.match(noteNumberAgoraPattern);
+          if (match && (match[1] || match[2])) noteNumber = match[1] || match[2];
+        }
+        if (!noteNumber) throw new MissingNoteNumber(`No note number found for the negotiation note '${noteName}'`, noteName);
         let parseResult = parseResults.find(el => el.number === noteNumber);
         if (!parseResult) {
           parseResult = new NegotiationNote();
@@ -359,6 +395,7 @@ export class NoteParser {
         match = pageContent.match(holderPattern);
         if (match && match[1]) holder = match[1];
         else if (match && match[2]) holder = match[2];
+        else if (match && match[3]) holder = match[3];
         if (!holder) throw new MissingHolder(`No holder found for the negotiation note '${noteName}'`, noteName);
         parseResult.holder = holder.toLocaleLowerCase();
         parseResult.holder = parseResult.holder === 'nuinvest' ? 'nubank' : parseResult.holder;
@@ -367,13 +404,17 @@ export class NoteParser {
         let date: string | undefined;
         match = pageContent.match(datePattern);
         if (match && match[1]) date = this.formatDate(match[1]);
-        else throw new MissingDate(`No date found for the negotiation note '${noteName}'`, noteName);
+        else {
+          match = pageContent.match(dateAgoraPattern);
+          if (match && match[1]) date = this.formatDate(match[1]);
+        }
+        if (!date) throw new MissingDate(`No date found for the negotiation note '${noteName}'`, noteName);
         parseResult.date = date;
 
         // Note total
         let buyTotal = 0;
         let sellTotal = 0;
-        if ((match = pageContent.match(buysAndSellsClearRicoPattern)) !== null || (match = pageContent.match(buysAndSellsNubankPattern)) !== null) {
+        if ((match = pageContent.match(buysAndSellsClearRicoPattern)) !== null || (match = pageContent.match(buysAndSellsNubankPattern)) !== null || (match = pageContent.match(buysAndSellsAgoraPattern)) !== null) {
           sellTotal = parseFloat(match[1].replace(/\./g, '').replace(',', '.'));
           buyTotal = parseFloat(match[2].replace(/\./g, '').replace(',', '.'));
         } else if ((match = pageContent.match(buysAndSellsInterPattern)) !== null) {
@@ -386,6 +427,7 @@ export class NoteParser {
         const _pageContent = pageContent;
         let feePattern: RegExp[];
         if (parseResult.holder.toLowerCase() === 'nubank') feePattern = feesNubankPattern;
+        else if (parseResult.holder.toLowerCase() === 'agora') feePattern = feesAgoraPattern;
         else if (parseResult.holder.toLowerCase() !== 'inter') feePattern = sellTotal ? [...feesClearRicoPattern, irrfClearRicoPattern] : feesClearRicoPattern;
         else feePattern = feesInterPattern;
         if (this.ignoreIrrf) feePattern = feePattern.filter(fee => !irrfPatterns.has(fee));
@@ -407,6 +449,7 @@ export class NoteParser {
         // Use the stock pattern based on the holder
         let _stockPattern: RegExp;
         if (parseResult.holder === 'nubank') _stockPattern = stockNubankPattern;
+        else if (parseResult.holder === 'agora') _stockPattern = stockAgoraPattern;
         else if (parseResult.holder !== 'inter') _stockPattern = stockClearRicoPattern;
         else  _stockPattern = stockInterPattern;
         const stockPattern = _stockPattern;
@@ -424,7 +467,20 @@ export class NoteParser {
           // let governanceLevel: string;
           // let observation: string;
 
-          if (parseResult.holder === 'nubank') {
+          if (parseResult.holder === 'agora') {
+            op = match[1];
+            const rawTitle = match[2].replace(/\s+/g, ' ').trim();
+            const kindMatch = rawTitle.match(/^(.*?)(?:\s*)(CI(?:\s*ER)?|ON|PN|PNA|PNB|UNT|DR1|DR2|DR3|BDR|FIDC|ETF|REIT|CRI|CRA|FII)$/i);
+            title = (kindMatch ? kindMatch[1] : rawTitle).trim();
+            kind = kindMatch ? kindMatch[2].replace(/\s+/g, ' ').trim() : '';
+            try {
+              _stock = this.assetCrawler.getCodeFromTitle(title, kind);
+            } catch {
+              if (!continueOnError) throw new UnknownAsset(`Can't find ${title} (${kind})`, noteName, title);
+            }
+            quantity = parseInt((match[3]).replace('.', ''));
+            transactionValue = parseFloat(match[5].replace(/\./g, '').replace(',', '.'));
+          } else if (parseResult.holder === 'nubank') {
             op = match[1];
             market = match[2];
 
@@ -494,6 +550,9 @@ export class NoteParser {
                 quantity: quantity,
                 average: '0.00',
                 price: transactionValue.toFixed(2),
+                grossPrice: '0.00',
+                fee: '0.00',
+                grossAverage: '0.00',
                 date: parseResult.date,
                 cnpj: stock.cnpj ? stock.cnpj : '',
                 isFII: stock.isFII
@@ -512,6 +571,9 @@ export class NoteParser {
                 quantity: quantity,
                 average: '0.00',
                 price: transactionValue.toFixed(2),
+                grossPrice: '0.00',
+                fee: '0.00',
+                grossAverage: '0.00',
                 date: parseResult.date,
                 cnpj: stock.cnpj ? stock.cnpj : '',
                 isFII: stock.isFII
@@ -542,11 +604,15 @@ export class NoteParser {
       const sellFees: number = fees * sellTotal / (buyTotal + sellTotal);
       note.deals.forEach(deal => {
         const price: number = parseFloat(deal.price);
+        // Values before the fees are applied
+        deal.grossPrice = price.toFixed(2);
+        deal.grossAverage = (parseFloat(deal.grossPrice) / Math.abs(deal.quantity)).toFixed(2);
         if (deal.type === 'buy') {
           deal.price = (Math.fround(10 * (price + buyFees * price / buyTotal)) / 10).toFixed(2);
         } else {
           deal.price = (Math.fround(10 * (price - sellFees * price / sellTotal)) / 10).toFixed(2);
         }
+        deal.fee = Math.abs(parseFloat(deal.price) - parseFloat(deal.grossPrice)).toFixed(2);
         deal.average = (parseFloat(deal.price) / Math.abs(deal.quantity)).toFixed(2);
       });
       note.buyFees = buyFees.toFixed(2);

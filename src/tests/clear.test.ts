@@ -24,6 +24,9 @@ describe('single page with buy and sell and undef', () => {
           "quantity": 141,
           "average": "16.57",
           "price": "2335.73",
+          "grossPrice": "2334.96",
+          "fee": "0.77",
+          "grossAverage": "16.56",
           "date": "29/09/2020",
           "cnpj": "00.416.968/0001-01",
           "isFII": false
@@ -34,6 +37,9 @@ describe('single page with buy and sell and undef', () => {
           "quantity": 45,
           "average": "51.92",
           "price": "2336.53",
+          "grossPrice": "2337.30",
+          "fee": "0.77",
+          "grossAverage": "51.94",
           "date": "29/09/2020",
           "cnpj": "00.000.000/0000-00",
           "isFII": false
@@ -44,6 +50,9 @@ describe('single page with buy and sell and undef', () => {
           "quantity": 79,
           "average": "10.12",
           "price": "799.22",
+          "grossPrice": "799.48",
+          "fee": "0.26",
+          "grossAverage": "10.12",
           "date": "29/09/2020",
           "cnpj": "61.532.644/0001-15",
           "isFII": false
@@ -54,6 +63,9 @@ describe('single page with buy and sell and undef', () => {
           "quantity": 92,
           "average": "8.83",
           "price": "812.63",
+          "grossPrice": "812.36",
+          "fee": "0.27",
+          "grossAverage": "8.83",
           "date": "29/09/2020",
           "cnpj": "61.532.644/0001-15",
           "isFII": false
@@ -109,6 +121,9 @@ test('multi page', async () => {
           "quantity": 35,
           "average": "14.46",
           "price": "505.94",
+          "grossPrice": "505.79",
+          "fee": "0.15",
+          "grossAverage": "14.45",
           "date": "18/05/2021",
           "cnpj": "37.663.076/0001-07",
           "isFII": false
@@ -119,6 +134,9 @@ test('multi page', async () => {
           "quantity": 29,
           "average": "17.42",
           "price": "505.04",
+          "grossPrice": "504.89",
+          "fee": "0.15",
+          "grossAverage": "17.41",
           "date": "18/05/2021",
           "cnpj": "07.526.557/0001-00",
           "isFII": false
@@ -129,6 +147,9 @@ test('multi page', async () => {
           "quantity": 29,
           "average": "17.47",
           "price": "506.49",
+          "grossPrice": "506.34",
+          "fee": "0.15",
+          "grossAverage": "17.46",
           "date": "18/05/2021",
           "cnpj": "09.346.601/0001-25",
           "isFII": false
@@ -139,6 +160,9 @@ test('multi page', async () => {
           "quantity": 22,
           "average": "22.60",
           "price": "497.13",
+          "grossPrice": "496.98",
+          "fee": "0.15",
+          "grossAverage": "22.59",
           "date": "18/05/2021",
           "cnpj": "50.746.577/0001-15",
           "isFII": false
@@ -149,6 +173,9 @@ test('multi page', async () => {
           "quantity": 13,
           "average": "40.04",
           "price": "520.55",
+          "grossPrice": "520.39",
+          "fee": "0.16",
+          "grossAverage": "40.03",
           "date": "18/05/2021",
           "cnpj": "02.474.103/0001-19",
           "isFII": false
@@ -159,6 +186,9 @@ test('multi page', async () => {
           "quantity": 19,
           "average": "26.45",
           "price": "502.51",
+          "grossPrice": "502.36",
+          "fee": "0.15",
+          "grossAverage": "26.44",
           "date": "18/05/2021",
           "cnpj": "60.840.055/0001-31",
           "isFII": false
@@ -169,6 +199,9 @@ test('multi page', async () => {
           "quantity": 47,
           "average": "10.68",
           "price": "502.11",
+          "grossPrice": "501.96",
+          "fee": "0.15",
+          "grossAverage": "10.68",
           "date": "18/05/2021",
           "cnpj": "61.532.644/0001-15",
           "isFII": false
@@ -179,6 +212,9 @@ test('multi page', async () => {
           "quantity": 94,
           "average": "5.28",
           "price": "496.47",
+          "grossPrice": "496.32",
+          "fee": "0.15",
+          "grossAverage": "5.28",
           "date": "18/05/2021",
           "cnpj": "89.637.490/0001-45",
           "isFII": false
@@ -189,6 +225,9 @@ test('multi page', async () => {
           "quantity": 19,
           "average": "26.67",
           "price": "506.69",
+          "grossPrice": "506.54",
+          "fee": "0.15",
+          "grossAverage": "26.66",
           "date": "18/05/2021",
           "cnpj": "07.206.816/0001-15",
           "isFII": false
@@ -199,6 +238,9 @@ test('multi page', async () => {
           "quantity": 19,
           "average": "26.26",
           "price": "498.90",
+          "grossPrice": "498.75",
+          "fee": "0.15",
+          "grossAverage": "26.25",
           "date": "18/05/2021",
           "cnpj": "61.585.865/0001-51",
           "isFII": false
@@ -209,6 +251,9 @@ test('multi page', async () => {
           "quantity": 121,
           "average": "4.13",
           "price": "499.88",
+          "grossPrice": "499.73",
+          "fee": "0.15",
+          "grossAverage": "4.13",
           "date": "18/05/2021",
           "cnpj": "76.484.013/0001-45",
           "isFII": false
@@ -219,6 +264,9 @@ test('multi page', async () => {
           "quantity": 20,
           "average": "26.11",
           "price": "522.16",
+          "grossPrice": "522.00",
+          "fee": "0.16",
+          "grossAverage": "26.10",
           "date": "18/05/2021",
           "cnpj": "02.998.611/0001-04",
           "isFII": false
@@ -229,6 +277,9 @@ test('multi page', async () => {
           "quantity": 16,
           "average": "32.19",
           "price": "515.03",
+          "grossPrice": "514.88",
+          "fee": "0.15",
+          "grossAverage": "32.18",
           "date": "18/05/2021",
           "cnpj": "84.429.695/0001-11",
           "isFII": false
@@ -239,6 +290,9 @@ test('multi page', async () => {
           "quantity": 4,
           "average": "126.44",
           "price": "505.78",
+          "grossPrice": "505.63",
+          "fee": "0.15",
+          "grossAverage": "126.41",
           "date": "18/05/2021",
           "cnpj": "28.737.771/0001-85",
           "isFII": true
@@ -249,6 +303,9 @@ test('multi page', async () => {
           "quantity": 3,
           "average": "170.90",
           "price": "512.70",
+          "grossPrice": "512.55",
+          "fee": "0.15",
+          "grossAverage": "170.85",
           "date": "18/05/2021",
           "cnpj": "11.728.688/0001-47",
           "isFII": true
@@ -259,6 +316,9 @@ test('multi page', async () => {
           "quantity": 5,
           "average": "118.29",
           "price": "591.47",
+          "grossPrice": "591.29",
+          "fee": "0.18",
+          "grossAverage": "118.26",
           "date": "18/05/2021",
           "cnpj": "29.641.226/0001-53",
           "isFII": true
@@ -269,6 +329,9 @@ test('multi page', async () => {
           "quantity": 3,
           "average": "202.69",
           "price": "608.06",
+          "grossPrice": "607.88",
+          "fee": "0.18",
+          "grossAverage": "202.63",
           "date": "18/05/2021",
           "cnpj": "08.431.747/0001-06",
           "isFII": true
@@ -279,6 +342,9 @@ test('multi page', async () => {
           "quantity": 4,
           "average": "130.62",
           "price": "522.46",
+          "grossPrice": "522.30",
+          "fee": "0.16",
+          "grossAverage": "130.57",
           "date": "18/05/2021",
           "cnpj": "09.072.017/0001-29",
           "isFII": true
@@ -289,6 +355,9 @@ test('multi page', async () => {
           "quantity": 1,
           "average": "148.69",
           "price": "148.69",
+          "grossPrice": "148.65",
+          "fee": "0.04",
+          "grossAverage": "148.65",
           "date": "18/05/2021",
           "cnpj": "12.005.956/0001-65",
           "isFII": true
@@ -299,6 +368,9 @@ test('multi page', async () => {
           "quantity": 1,
           "average": "109.40",
           "price": "109.40",
+          "grossPrice": "109.37",
+          "fee": "0.03",
+          "grossAverage": "109.37",
           "date": "18/05/2021",
           "cnpj": "17.554.274/0001-25",
           "isFII": true
@@ -309,6 +381,9 @@ test('multi page', async () => {
           "quantity": 1,
           "average": "114.98",
           "price": "114.98",
+          "grossPrice": "114.95",
+          "fee": "0.03",
+          "grossAverage": "114.95",
           "date": "18/05/2021",
           "cnpj": "26.502.794/0001-85",
           "isFII": true
@@ -319,6 +394,9 @@ test('multi page', async () => {
           "quantity": 2,
           "average": "104.52",
           "price": "209.03",
+          "grossPrice": "208.97",
+          "fee": "0.06",
+          "grossAverage": "104.48",
           "date": "18/05/2021",
           "cnpj": "28.757.546/0001-00",
           "isFII": true

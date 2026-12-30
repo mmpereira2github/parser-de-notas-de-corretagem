@@ -23,6 +23,9 @@ describe('single page', () => {
           "quantity": 62,
           "average": "16.30",
           "price": "1010.91",
+          "grossPrice": "1010.60",
+          "fee": "0.31",
+          "grossAverage": "16.30",
           "date": "28/03/2022",
           "cnpj": "60.840.055/0001-31",
           "isFII": false
@@ -33,6 +36,9 @@ describe('single page', () => {
           "quantity": 5,
           "average": "112.80",
           "price": "564.02",
+          "grossPrice": "563.85",
+          "fee": "0.17",
+          "grossAverage": "112.77",
           "date": "28/03/2022",
           "cnpj": "28.737.771/0001-85",
           "isFII": true
@@ -43,6 +49,9 @@ describe('single page', () => {
           "quantity": 5,
           "average": "112.03",
           "price": "560.17",
+          "grossPrice": "560.00",
+          "fee": "0.17",
+          "grossAverage": "112.00",
           "date": "28/03/2022",
           "cnpj": "29.641.226/0001-53",
           "isFII": true
@@ -53,6 +62,9 @@ describe('single page', () => {
           "quantity": 15,
           "average": "97.38",
           "price": "1460.69",
+          "grossPrice": "1460.24",
+          "fee": "0.45",
+          "grossAverage": "97.35",
           "date": "28/03/2022",
           "cnpj": "17.554.274/0001-25",
           "isFII": true
@@ -63,6 +75,9 @@ describe('single page', () => {
           "quantity": 5,
           "average": "91.76",
           "price": "458.79",
+          "grossPrice": "458.65",
+          "fee": "0.14",
+          "grossAverage": "91.73",
           "date": "28/03/2022",
           "cnpj": "28.757.546/0001-00",
           "isFII": true
@@ -126,6 +141,9 @@ test('multi page', async () => {
           "quantity": 7,
           "average": "10.44",
           "price": "73.10",
+          "grossPrice": "73.08",
+          "fee": "0.02",
+          "grossAverage": "10.44",
           "date": "26/07/2022",
           "cnpj": "37.663.076/0001-07",
           "isFII": false
@@ -136,6 +154,9 @@ test('multi page', async () => {
           "quantity": 28,
           "average": "10.75",
           "price": "301.09",
+          "grossPrice": "301.00",
+          "fee": "0.09",
+          "grossAverage": "10.75",
           "date": "26/07/2022",
           "cnpj": "09.346.601/0001-25",
           "isFII": false
@@ -146,6 +167,9 @@ test('multi page', async () => {
           "quantity": 11,
           "average": "17.70",
           "price": "194.65",
+          "grossPrice": "194.59",
+          "fee": "0.06",
+          "grossAverage": "17.69",
           "date": "26/07/2022",
           "cnpj": "50.746.577/0001-15",
           "isFII": false
@@ -156,6 +180,9 @@ test('multi page', async () => {
           "quantity": 35,
           "average": "15.05",
           "price": "526.92",
+          "grossPrice": "526.75",
+          "fee": "0.17",
+          "grossAverage": "15.05",
           "date": "26/07/2022",
           "cnpj": "60.840.055/0001-31",
           "isFII": false
@@ -166,6 +193,9 @@ test('multi page', async () => {
           "quantity": 10,
           "average": "8.53",
           "price": "85.33",
+          "grossPrice": "85.30",
+          "fee": "0.03",
+          "grossAverage": "8.53",
           "date": "26/07/2022",
           "cnpj": "61.532.644/0001-15",
           "isFII": false
@@ -176,6 +206,9 @@ test('multi page', async () => {
           "quantity": 97,
           "average": "3.71",
           "price": "359.98",
+          "grossPrice": "359.87",
+          "fee": "0.11",
+          "grossAverage": "3.71",
           "date": "26/07/2022",
           "cnpj": "89.637.490/0001-45",
           "isFII": false
@@ -186,6 +219,9 @@ test('multi page', async () => {
           "quantity": 10,
           "average": "20.25",
           "price": "202.46",
+          "grossPrice": "202.40",
+          "fee": "0.06",
+          "grossAverage": "20.24",
           "date": "26/07/2022",
           "cnpj": "61.585.865/0001-51",
           "isFII": false
@@ -196,6 +232,9 @@ test('multi page', async () => {
           "quantity": 19,
           "average": "3.71",
           "price": "70.51",
+          "grossPrice": "70.49",
+          "fee": "0.02",
+          "grossAverage": "3.71",
           "date": "26/07/2022",
           "cnpj": "76.484.013/0001-45",
           "isFII": false
@@ -206,6 +245,9 @@ test('multi page', async () => {
           "quantity": 1,
           "average": "112.94",
           "price": "112.94",
+          "grossPrice": "112.90",
+          "fee": "0.04",
+          "grossAverage": "112.90",
           "date": "26/07/2022",
           "cnpj": "28.737.771/0001-85",
           "isFII": true
@@ -216,6 +258,9 @@ test('multi page', async () => {
           "quantity": 3,
           "average": "167.28",
           "price": "501.85",
+          "grossPrice": "501.69",
+          "fee": "0.16",
+          "grossAverage": "167.23",
           "date": "26/07/2022",
           "cnpj": "11.728.688/0001-47",
           "isFII": true
@@ -226,6 +271,9 @@ test('multi page', async () => {
           "quantity": 2,
           "average": "119.49",
           "price": "238.98",
+          "grossPrice": "238.90",
+          "fee": "0.08",
+          "grossAverage": "119.45",
           "date": "26/07/2022",
           "cnpj": "29.641.226/0001-53",
           "isFII": true
@@ -236,6 +284,9 @@ test('multi page', async () => {
           "quantity": 4,
           "average": "127.04",
           "price": "508.16",
+          "grossPrice": "508.00",
+          "fee": "0.16",
+          "grossAverage": "127.00",
           "date": "26/07/2022",
           "cnpj": "09.072.017/0001-29",
           "isFII": true
@@ -246,6 +297,9 @@ test('multi page', async () => {
           "quantity": 3,
           "average": "94.74",
           "price": "284.22",
+          "grossPrice": "284.13",
+          "fee": "0.09",
+          "grossAverage": "94.71",
           "date": "26/07/2022",
           "cnpj": "26.502.794/0001-85",
           "isFII": true
@@ -256,6 +310,9 @@ test('multi page', async () => {
           "quantity": 1,
           "average": "96.03",
           "price": "96.03",
+          "grossPrice": "96.00",
+          "fee": "0.03",
+          "grossAverage": "96.00",
           "date": "26/07/2022",
           "cnpj": "28.757.546/0001-00",
           "isFII": true

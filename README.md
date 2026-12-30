@@ -37,6 +37,7 @@ Easing the PITA of making IRPF.
 - [x] Rico ✅
 - [x] Clear ✅
 - [x] Inter ✅
+- [x] Agora ✅
 - [ ] Nubank 🧪
   - [x] Default 🧪
   - [ ] Sinacor ❓
@@ -46,7 +47,7 @@ Easing the PITA of making IRPF.
 
 ## 💡 Example result
 
-> The `price` and `average` fields already include the fees paid
+> The `price` and `average` fields already include the fees paid. Use `grossPrice` and `grossAverage` for the values without fees, and `fee` for the fee of the deal (`price` = `grossPrice` + `fee` for buys, `grossPrice` - `fee` for sells)
 
 ```json
 [
@@ -66,6 +67,9 @@ Easing the PITA of making IRPF.
         "quantity": 62,
         "average": "16.30",
         "price": "1010.91",
+        "grossPrice": "1010.60",
+        "fee": "0.31",
+        "grossAverage": "16.30",
         "date": "02/02/2022",
         "cnpj": "60.840.055/0001-31",
         "isFII": false
